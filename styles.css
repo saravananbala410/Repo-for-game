@@ -121,3 +121,9 @@ h1 em { color: var(--gold); }
 .end h1 { font-size: clamp(38px, 9vw, 72px); margin: 8px 0 18px; text-shadow: 0 4px 24px #000; }
 .end .kicker { text-shadow: 0 2px 10px #000; }
 @media (orientation: portrait) { .end { background: linear-gradient(180deg, transparent 62%, #0b0608e0 74%, #0b0608 100%) !important; } }
+@media (max-height: 500px) {
+  .end { padding-bottom: calc(var(--sb) + 12px); background: linear-gradient(180deg, transparent 60%, #0b0608e6 88%) !important; }
+  .end h1 { font-size: 30px; margin: 2px 0 10px; }
+  .end h1 br { display: none; }
+  .end .primary { padding: 10px 26px; font-size: 14px; }
+}
