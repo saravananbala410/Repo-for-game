@@ -283,8 +283,13 @@ function makeHuman(o) {
     mesh(box(.035, .008, .01), mat('#6e3a33'), head, 0, -.018, .122, false);
   }
   }
-  const cap = mesh(new THREE.SphereGeometry(.125, 20, 12, 0, PI * 2, 0, PI * .55), hair, head, 0, .05, -.012);
+  const cap = mesh(new THREE.SphereGeometry(.125, 20, 12, 0, PI * 2, 0, PI * (o.photo ? .2 : .55)), hair, head, 0, .05, -.012);
   cap.scale.set(.95, 1.05, 1.02);
+  if (o.photo) {
+    // hair around the sides and back, leaving the face open
+    const wrap = mesh(new THREE.SphereGeometry(.125, 20, 12, PI / 2 + 1.0, PI * 2 - 2.0, 0, PI * .6), hair, head, 0, .05, -.012);
+    wrap.scale.set(.95, 1.05, 1.02);
+  }
   if (o.longHair) {
     // long, straight, middle-parted, with lighter golden-brown ends
     const tips = mat(o.hairTips || o.hair, { roughness: .55 });
