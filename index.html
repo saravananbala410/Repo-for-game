@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1412">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Meet Me in the Hills</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <header class="hud">
+    <div class="pill" id="location">Pine Valley Road</div>
+    <button class="pill icon" id="restart" type="button" aria-label="Start over" hidden>↻</button>
+  </header>
+  <p class="goal" id="goal" hidden></p>
+  <div class="telemetry" id="telemetry" hidden>
+    <b id="speed">0</b><span>km/h</span>
+    <div class="bar"><i id="trip"></i></div>
+    <small id="left"></small>
+  </div>
+
+  <div class="dialogue" id="dialogue" hidden>
+    <b id="speaker"></b>
+    <p id="line"></p>
+  </div>
+
+  <div class="controls" id="controls" hidden>
+    <div class="stick" id="stick"><i></i></div>
+    <button class="action" id="action" type="button" hidden></button>
+  </div>
+
+  <button class="pill skip" id="skip" type="button" hidden>Skip song ⏭</button>
+
+  <section class="overlay title" id="title">
+    <p class="kicker">DAGINI, SARO &amp; PIXEL</p>
+    <h1>Meet me<br>in the <em>hills.</em></h1>
+    <p class="sub">A short evening, made for you.</p>
+    <button class="primary" id="begin" type="button" disabled>Loading…</button>
+    <p class="hint">Best with sound on · Drag the left circle to move · Tap the gold button to interact</p>
+  </section>
+
+  <section class="overlay tv" id="tv" hidden>
+    <div class="screen"><div id="tv-player"></div></div>
+    <p id="tv-status">Starting the film…</p>
+    <button class="pill" id="tv-skip" type="button" hidden>Continue ⏭</button>
+  </section>
+
+  <section class="overlay photo" id="photo" hidden>
+    <img id="photo-img" alt="A photo from Dagini's gallery">
+    <button class="pill" id="photo-close" type="button">Back to the gallery</button>
+  </section>
+
+  <section class="overlay poem" id="poem" hidden>
+    <div class="paper">
+      <p class="kicker">FOR DAGINI</p>
+      <p>I’ve met many people,<br>but I’ve never met anyone quite like you.</p>
+      <p>You have a way of making ordinary moments<br>feel like something I’ll want to remember.</p>
+      <p class="signature">— Saro</p>
+      <button class="primary" id="poem-close" type="button">Fold the letter</button>
+    </div>
+  </section>
+
+  <section class="overlay end" id="end" hidden>
+    <p class="kicker">THE END</p>
+    <h1>Thank you<br>for <em>coming.</em></h1>
+    <button class="primary" id="again" type="button">Play again</button>
+  </section>
+
+  <div id="fade"></div>
+</body>
+</html>
