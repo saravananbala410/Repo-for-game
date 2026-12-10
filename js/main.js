@@ -222,7 +222,7 @@ function makeHuman(o) {
   const skin = mat(o.skin, { roughness: .6 }), top = mat(o.top, { roughness: .85 }), bottom = mat(o.bottom), shoe = mat(o.shoes, { roughness: .5 }), hair = mat(o.hair, { roughness: .55 });
   const body = new THREE.Group(); body.scale.setScalar(o.scale || 1); root.add(body);
   const pelvis = new THREE.Group(); pelvis.position.y = .93; body.add(pelvis);
-  mesh(new THREE.CapsuleGeometry(.12, .14, 4, 10), bottom, pelvis).rotation.z = PI / 2;
+  mesh(new THREE.CapsuleGeometry(.115, .06, 4, 10), bottom, pelvis).rotation.z = PI / 2;
   const legs = [1, -1].map(s => {
     const thigh = limb(pelvis, .075, .36, bottom, .095 * s, -.02, 0);
     const shin = limb(thigh.end, .058, .36, bottom);
@@ -681,7 +681,8 @@ function makeRoom(o) {
   const lamp = new THREE.SpotLight('#ffd9a8', 60, 18, 1.15, .6, 1.6);
   lamp.position.set(0, Ht - .1, .5); lamp.target.position.set(0, 0, -.3);
   lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.0006;
-  g.add(ambient, lamp, lamp.target);
+  const fill = new THREE.DirectionalLight('#ffe6cc', 1.1); fill.position.set(0, 2.5, 9); fill.target.position.set(0, 1, 0);
+  g.add(ambient, lamp, lamp.target, fill, fill.target);
   // pendant
   mesh(new THREE.CylinderGeometry(.01, .01, .6), mat('#222'), g, 0, Ht - .3, .5, false);
   mesh(new THREE.ConeGeometry(.28, .25, 20, 1, true), mat('#d9a35a', { side: THREE.DoubleSide, metalness: .4 }), g, 0, Ht - .65, .5, false);
@@ -860,9 +861,9 @@ function buildRooms() {
    ========================================================= */
 const car = makeCar(); outdoor.add(car);
 // Dagini: orange tee, long straight dark-brown hair with golden ends, round smiling face
-const dagini = makeHuman({ skin: '#b27a55', top: '#d8701c', bottom: '#2c3240', shoes: '#f1ece4', hair: '#2b1a12', hairTips: '#a8743f', scale: .93, longHair: true, hem: true, sleeves: 'short', face: [.95, 1.0, .95], smile: true });
+const dagini = makeHuman({ skin: '#c08a63', top: '#d8701c', bottom: '#46557a', shoes: '#f1ece4', hair: '#2b1a12', hairTips: '#a8743f', scale: .93, longHair: true, hem: true, sleeves: 'short', face: [.95, 1.0, .95], smile: true });
 // Saro: light-blue knit hoodie, curly black hair, beard and moustache, black watch
-const saro = makeHuman({ skin: '#8e5b3b', top: '#b4c6e0', bottom: '#30384a', shoes: '#2a2522', hair: '#120d0a', scale: 1.04, curly: true, beard: true, hood: true, hem: true, watch: true, face: [.88, 1.08, .95] });
+const saro = makeHuman({ skin: '#a36c47', top: '#b4c6e0', bottom: '#4f5d78', shoes: '#2a2522', hair: '#120d0a', scale: 1.04, curly: true, beard: true, hood: true, hem: true, watch: true, face: [.88, 1.08, .95] });
 const pixel = makeDog();
 const rose = makeRose();
 const actors = [dagini, saro, pixel];
