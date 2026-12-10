@@ -232,36 +232,68 @@ function makeHuman(o) {
   const spine = new THREE.Group(); spine.position.y = .06; pelvis.add(spine);
   const torso = mesh(new THREE.CapsuleGeometry(.15, .26, 4, 12), top, spine, 0, .22, 0);
   torso.scale.set(1.12, 1, .72);
-  if (o.tunic) {
-    const t = mesh(new THREE.CylinderGeometry(.16, .25, .42, 16, 1, true), top, spine, 0, -.06, 0);
-    t.scale.z = .8; t.material = mat(o.top, { roughness: .85, side: THREE.DoubleSide });
-    mesh(new THREE.TorusGeometry(.17, .02, 6, 20), mat(o.accent || '#e7b04c', { metalness: .6, roughness: .3 }), spine, 0, .14, 0).rotation.x = PI / 2;
+  if (o.hem) {
+    const t = mesh(new THREE.CylinderGeometry(.165, .19, .2, 16, 1, true), mat(o.top, { roughness: .85, side: THREE.DoubleSide }), spine, 0, .0, 0);
+    t.scale.z = .78;
   }
   const chest = new THREE.Group(); chest.position.y = .42; spine.add(chest);
+  if (o.hood) {
+    const hood = mesh(new THREE.TorusGeometry(.105, .045, 8, 18), top, chest, 0, 0, 0);
+    hood.rotation.x = 1.2;
+    hood.position.set(0, .06, -.07);
+  }
   const arms = [1, -1].map(s => {
     const upper = limb(chest, .052, .23, o.sleeves === 'short' ? skin : top, .21 * s, 0, 0);
     if (o.sleeves === 'short') mesh(new THREE.CapsuleGeometry(.062, .08, 4, 10), top, upper.joint, 0, -.06, 0);
     const fore = limb(upper.end, .045, .21, skin);
     mesh(new THREE.SphereGeometry(.05, 10, 8), skin, fore.end, 0, .01, 0);
     const hand = new THREE.Group(); hand.position.y = -.02; fore.end.add(hand);
+    if (o.watch && s === 1) {
+      mesh(new THREE.CylinderGeometry(.05, .05, .035, 14), mat('#151515', { roughness: .3, metalness: .5 }), fore.joint, 0, -.2, 0, false);
+      mesh(new THREE.CylinderGeometry(.03, .03, .012, 14), mat('#2a2a2a', { metalness: .8, roughness: .2 }), fore.joint, 0, -.2, .045, false).rotation.x = PI / 2;
+    }
     upper.joint.rotation.z = .08 * s;
     return { shoulder: upper.joint, elbow: fore.joint, hand };
   });
   mesh(new THREE.CylinderGeometry(.045, .055, .1, 10), skin, chest, 0, .08, 0);
   const head = new THREE.Group(); head.position.y = .19; chest.add(head);
   const skull = mesh(new THREE.SphereGeometry(.115, 20, 16), skin, head, 0, .04, 0);
-  skull.scale.set(.9, 1.05, .95);
+  skull.scale.set(...(o.face || [.9, 1.05, .95]));
   mesh(new THREE.SphereGeometry(.018, 8, 6), skin, head, 0, .03, .11);
   const eyes = [1, -1].map(s => mesh(new THREE.SphereGeometry(.014, 8, 6), mat('#1a1210', { roughness: .2 }), head, .038 * s, .06, .098, false));
   [1, -1].forEach(s => mesh(box(.04, .008, .01), hair, head, .04 * s, .09, .1, false));
-  mesh(box(.04, .008, .01), mat('#9c4a46'), head, 0, -.015, .104, false);
+  if (o.smile) {
+    const sm = mesh(new THREE.TorusGeometry(.03, .007, 6, 14, PI), mat('#8c3a3a'), head, 0, -.005, .104, false); sm.rotation.z = PI;
+    mesh(box(.045, .012, .006), mat('#fbf6ee'), head, 0, -.02, .106, false);
+  } else mesh(box(.04, .008, .01), mat('#7c3e3a'), head, 0, -.015, .104, false);
+  if (o.beard) {
+    const b = mesh(new THREE.SphereGeometry(.121, 18, 12, 0, PI * 2, PI * .56, PI * .44), hair, head, 0, .04, .004);
+    b.scale.set(.93, 1.08, .99);
+    mesh(box(.07, .014, .014), hair, head, 0, .0, .112, false);
+    mesh(box(.035, .008, .01), mat('#6e3a33'), head, 0, -.018, .122, false);
+  }
   const cap = mesh(new THREE.SphereGeometry(.125, 20, 12, 0, PI * 2, 0, PI * .55), hair, head, 0, .05, -.012);
   cap.scale.set(.95, 1.05, 1.02);
   if (o.longHair) {
-    const back = mesh(new THREE.CapsuleGeometry(.085, .32, 4, 10), hair, head, 0, -.15, -.07);
-    back.scale.set(1.35, 1, .55);
-    mesh(new THREE.SphereGeometry(.03, 8, 6), mat('#f3f0e6'), head, .06, .07, -.1, false);
-    mesh(new THREE.SphereGeometry(.026, 8, 6), mat('#f3f0e6'), head, .03, .1, -.11, false);
+    // long, straight, middle-parted, with lighter golden-brown ends
+    const tips = mat(o.hairTips || o.hair, { roughness: .55 });
+    const back = mesh(new THREE.CapsuleGeometry(.09, .3, 4, 12), hair, head, 0, -.12, -.075);
+    back.scale.set(1.35, 1, .5);
+    const backTip = mesh(new THREE.CapsuleGeometry(.085, .16, 4, 12), tips, head, 0, -.4, -.08);
+    backTip.scale.set(1.3, 1, .45);
+    [1, -1].forEach(s => {
+      const strand = mesh(new THREE.CapsuleGeometry(.032, .2, 4, 8), hair, head, .095 * s, -.06, .035); strand.rotation.z = .08 * s;
+      const tip = mesh(new THREE.CapsuleGeometry(.03, .14, 4, 8), tips, head, .108 * s, -.27, .045); tip.rotation.z = .1 * s;
+    });
+    mesh(box(.006, .004, .1), skin, head, 0, .165, .02, false);
+  } else if (o.curly) {
+    for (let i = 0; i < 26; i++) {
+      const th = rand(i * 3.7) * PI * 2, ph = rand(i * 9.1) * 1.05;
+      const r = .128 + rand(i) * .012;
+      const z = Math.cos(th) * Math.sin(ph) * r;
+      mesh(new THREE.SphereGeometry(.036 + rand(i * 5) * .014, 8, 6), hair, head, Math.sin(th) * Math.sin(ph) * r * .95, .06 + Math.cos(ph) * r, z < -.02 ? z : z * .55 - .005);
+    }
+    for (let i = 0; i < 5; i++) mesh(new THREE.SphereGeometry(.03, 8, 6), hair, head, -.06 + i * .03, .14 - Math.abs(i - 2) * .008, .085 + rand(i) * .01, false);
   } else {
     mesh(box(.2, .05, .06), hair, head, 0, .12, .05).rotation.x = -.3;
   }
@@ -316,17 +348,20 @@ function poseHuman(a, dt, t) {
 
 function makeDog() {
   const root = new THREE.Group();
-  const fur = mat('#c9934f', { roughness: .9 }), dark = mat('#5b3a1e'), white = mat('#f1e3c8');
-  const body = new THREE.Group(); root.add(body);
-  const torso = mesh(new THREE.CapsuleGeometry(.13, .34, 4, 10), fur, body, 0, .38, 0); torso.rotation.x = PI / 2;
+  const fur = mat('#e8c48e', { roughness: 1 }), dark = mat('#151010', { roughness: .3 }), white = mat('#f4e4c6', { roughness: 1 });
+  const body = new THREE.Group(); body.scale.setScalar(.82); root.add(body);
+  const torso = mesh(new THREE.CapsuleGeometry(.15, .3, 4, 12), fur, body, 0, .38, 0); torso.rotation.x = PI / 2;
   mesh(new THREE.SphereGeometry(.1, 10, 8), white, body, 0, .34, .17).scale.set(1, .9, .8);
   const head = new THREE.Group(); head.position.set(0, .52, .27); body.add(head);
-  mesh(new THREE.SphereGeometry(.11, 14, 12), fur, head);
-  mesh(box(.09, .08, .13), white, head, 0, -.03, .1);
-  mesh(new THREE.SphereGeometry(.025, 8, 6), dark, head, 0, -.005, .17);
+  mesh(new THREE.SphereGeometry(.135, 16, 14), fur, head).scale.set(1, .95, 1);
+  mesh(new THREE.SphereGeometry(.12, 12, 10), fur, body, 0, .43, .12).scale.set(1.15, 1, 1);
+  const snout = mesh(new THREE.SphereGeometry(.065, 12, 10), white, head, 0, -.035, .11); snout.scale.set(1, .8, 1.1);
+  mesh(new THREE.SphereGeometry(.026, 10, 8), dark, head, 0, -.015, .18);
+  const tongue = mesh(new THREE.SphereGeometry(.025, 8, 6), mat('#e8768a'), head, 0, -.085, .14, false); tongue.scale.set(1, 1.5, .5);
   [1, -1].forEach(s => {
-    mesh(new THREE.SphereGeometry(.016, 8, 6), dark, head, .045 * s, .035, .09, false);
-    const ear = mesh(new THREE.ConeGeometry(.045, .11, 6), mat('#8a5a2c'), head, .07 * s, .09, -.01); ear.rotation.z = -.5 * s;
+    mesh(new THREE.SphereGeometry(.018, 8, 6), dark, head, .048 * s, .03, .115, false);
+    const ear = mesh(new THREE.SphereGeometry(.055, 10, 8), mat('#cf9a5a', { roughness: 1 }), head, .115 * s, -.02, -.01);
+    ear.scale.set(.45, 1.25, .9); ear.rotation.z = .25 * s;
   });
   const tail = new THREE.Group(); tail.position.set(0, .45, -.25); body.add(tail);
   mesh(new THREE.CapsuleGeometry(.025, .2, 4, 6), fur, tail, 0, .1, 0);
@@ -824,8 +859,10 @@ function buildRooms() {
    WORLD SETUP
    ========================================================= */
 const car = makeCar(); outdoor.add(car);
-const dagini = makeHuman({ skin: '#c58a63', top: '#b3304b', bottom: '#efe3d0', shoes: '#7a4a2b', hair: '#1b1210', scale: .94, longHair: true, tunic: true, sleeves: 'short', accent: '#f0c060' });
-const saro = makeHuman({ skin: '#a87452', top: '#2f4f78', bottom: '#2a2b31', shoes: '#3a2a20', hair: '#16100c', scale: 1 });
+// Dagini: orange tee, long straight dark-brown hair with golden ends, round smiling face
+const dagini = makeHuman({ skin: '#b27a55', top: '#d8701c', bottom: '#2c3240', shoes: '#f1ece4', hair: '#2b1a12', hairTips: '#a8743f', scale: .93, longHair: true, hem: true, sleeves: 'short', face: [.95, 1.0, .95], smile: true });
+// Saro: light-blue knit hoodie, curly black hair, beard and moustache, black watch
+const saro = makeHuman({ skin: '#8e5b3b', top: '#b4c6e0', bottom: '#30384a', shoes: '#2a2522', hair: '#120d0a', scale: 1.04, curly: true, beard: true, hood: true, hem: true, watch: true, face: [.88, 1.08, .95] });
 const pixel = makeDog();
 const rose = makeRose();
 const actors = [dagini, saro, pixel];
@@ -1005,7 +1042,7 @@ function updateAction() {
     for (const it of state.items) {
       if (it.enabled && !it.enabled()) continue;
       const at = typeof it.at === 'function' ? it.at() : it.at;
-      if (Math.hypot(at.x - p.x, at.z - p.z) < (it.r || 1.3)) { found = it; break; }
+      if (it.anywhere || Math.hypot(at.x - p.x, at.z - p.z) < (it.r || 1.3)) { found = it; break; }
     }
   }
   if (found !== currentItem) {
@@ -1071,7 +1108,7 @@ async function getInCar() {
   sfx.thud();
   cine(carLocal(-2.6, 2.2).setY(car.position.y + 1.6), carLocal(-.4, 0).setY(car.position.y + 1.1), 2);
   goal('Start the engine');
-  state.items = [{ at: () => dagini.root.getWorldPosition(new THREE.Vector3()), r: 99, label: 'Start the engine', run: startDrive }];
+  state.items = [{ at: () => dagini.root.getWorldPosition(new THREE.Vector3()), anywhere: true, label: 'Start the engine', run: startDrive }];
   lock(false); state.mode = 'seated';
 }
 
@@ -1099,7 +1136,7 @@ function updateDrive(dt) {
     const left = Math.max(0, PARK_S - D.s);
     D.speed = Math.min(D.speed + 4 * dt, Math.sqrt(2 * 2.6 * left) + .02, 22);
     D.lat += (0 - D.lat) * (1 - Math.exp(-dt * 1.5)); D.steer *= .9;
-    if (!D.told) { D.told = true; goal('Pulling into the driveway…'); say('Saro', 'There it is! Park right in front.'); }
+    if (!D.told) { D.told = true; goal('Almost there: the car parks itself in the driveway'); say('Saro', 'There it is! Just relax, the car will pull into the driveway.'); }
   }
   D.s = Math.min(PARK_S, D.s + D.speed * dt);
   const u = D.s / ROAD_LEN, p = road.getPointAt(u), t = road.getTangentAt(u);
@@ -1122,8 +1159,9 @@ async function parked() {
   car.userData.wheels.forEach(w => { w.hub.rotation.y = 0; });
   place('Hilltop House'); goal('');
   await wait(600);
-  goal('Get out of the car');
-  state.items = [{ at: () => dagini.root.getWorldPosition(new THREE.Vector3()), r: 99, label: 'Get out', run: getOut }];
+  goal('Tap “Get out” to step out of the car');
+  say('Saro', 'Perfect parking! Come on out, I’ll get the door.');
+  state.items = [{ at: () => dagini.root.getWorldPosition(new THREE.Vector3()), anywhere: true, label: 'Get out', run: getOut }];
   lock(false);
 }
 
@@ -1336,7 +1374,7 @@ function playSong() {
   goal('♫ Now playing…');
   song.play().catch(() => {
     goal('Tap “Play song” to start the music');
-    state.items = [{ at: dagini.root.position, r: 99, label: '▶ Play song', run: () => { routeSong(); song.play().catch(() => {}); } }];
+    state.items = [{ at: dagini.root.position, anywhere: true, label: '▶ Play song', run: () => { routeSong(); song.play().catch(() => {}); } }];
     lock(false);
     const off = () => { lock(true); song.removeEventListener('playing', off); };
     song.addEventListener('playing', off);
@@ -1539,3 +1577,16 @@ begin.addEventListener('click', async () => {
 $('restart').addEventListener('click', () => location.reload());
 $('again').addEventListener('click', () => location.reload());
 window.__game = { state, dagini, saro, car, rig, enterRoom };
+// Preview link for checking the characters: #preview
+if (location.hash === '#preview') {
+  $('title').hidden = true;
+  actors.forEach(a => { a.root.visible = true; });
+  dagini.arms[1].hand.add(rose); rose.rotation.set(2.36, 0, 0); dagini.hold = 1;
+  enterRoom(0).then(() => {
+    saro.follow = pixel.follow = null; lock(true); hush(); goal('');
+    dagini.root.position.set(-.45, 0, 1.2); dagini.heading = dagini.targetHeading = 0;
+    saro.root.position.set(.45, 0, 1.2); saro.heading = saro.targetHeading = 0;
+    pixel.root.position.set(1.2, 0, 1.6); pixel.heading = pixel.targetHeading = -.6;
+    cine(new THREE.Vector3(0, 1.45, 3.3), new THREE.Vector3(0, 1.05, 1.2), 50);
+  });
+}
