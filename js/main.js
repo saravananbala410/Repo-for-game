@@ -1603,9 +1603,10 @@ if (location.hash === '#test-sit') {
     const p = enterRoom(1); await sim(2000); await p;
     saro.follow = pixel.follow = null; lock(true);
     dagini.root.position.set(-3.5, 0, -2.4);
-    const done = sitOn(dagini, R2.seats.guest); await sim(9000); await done;
+    const done = Promise.all([sitOn(dagini, R2.seats.guest), sitOn(saro, R2.seats.host)]); await sim(12000); await done;
     console.log('SITTEST heading', dagini.heading.toFixed(2), 'target', dagini.targetHeading.toFixed(2), 'rotY', dagini.root.rotation.y.toFixed(2), 'pos', dagini.root.position.x.toFixed(2), dagini.root.position.z.toFixed(2), 'sit', dagini.sit);
-    cine(new THREE.Vector3(0, 1.75, 3.2), new THREE.Vector3(0, 1.4, -4), 50); await sim(300);
-    window.__sim = false; renderer.render(scene, camera);
+    cine(new THREE.Vector3(0, 1.75, 3.2), new THREE.Vector3(0, 1.4, -4), 50);
+    await sim(1200);
+    window.__sim = false; last = performance.now(); state.locked = true;
   })();
 }
