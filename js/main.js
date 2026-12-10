@@ -904,7 +904,7 @@ actors.forEach(a => {
   const g = new THREE.Group(); scene.add(g);
   const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .04, side: THREE.DoubleSide, depthWrite: false });
   const m = new THREE.Mesh(spriteGeo, mat); g.add(m); m.renderOrder = 3;
-  const shMat = new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, alphaTest: .3, depthWrite: false, side: THREE.DoubleSide });
+  const shMat = new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, alphaTest: .08, depthWrite: false, side: THREE.DoubleSide });
   const shGeo = new THREE.PlaneGeometry(1, 1); shGeo.translate(0, .5, 0); shGeo.rotateX(-PI / 2);
   const shadow = new THREE.Mesh(shGeo, shMat); scene.add(shadow);
   const mat2 = mat.clone();
