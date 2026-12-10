@@ -902,14 +902,16 @@ let roseHolder = null;
 actors.forEach(a => {
   a.body.visible = false;
   const g = new THREE.Group(); scene.add(g);
-  const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .4, side: THREE.DoubleSide });
-  const m = new THREE.Mesh(spriteGeo, mat); g.add(m);
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .04, side: THREE.DoubleSide, depthWrite: false });
+  const m = new THREE.Mesh(spriteGeo, mat); g.add(m); m.renderOrder = 3;
+  const mat2 = mat.clone();
+  const m2 = new THREE.Mesh(spriteGeo, mat2); g.add(m2); m2.renderOrder = 2; m2.visible = false;
   const blob = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: glowTex, color: '#000', transparent: true, opacity: .45, depthWrite: false }));
   blob.position.y = .02; scene.add(blob);
-  a.sprite = { g, m, mat, blob, cur: '' };
+  a.sprite = { g, m, mat, m2, mat2, blob, cur: '', fade: 1, fadeMs: 200, flipV: 1 };
 });
 const _wp = new THREE.Vector3();
-function updateSprite(a) {
+function updateSprite(a, dt = .016) {
   const S = a.sprite;
   const show = a.root.visible && !a.inCar && (where === 'outdoor' ? outdoor.visible : true);
   S.g.visible = S.blob.visible = show;
@@ -928,16 +930,36 @@ function updateSprite(a) {
     else f = n + '-stand';
   }
   const tex = SPR[f];
-  if (S.cur !== f && tex.image) { S.mat.map = tex; S.mat.needsUpdate = true; S.cur = f; }
+  if (S.cur !== f && tex.image) {
+    // cross-fade from the previous pose: quick between steps, slower when sitting / standing
+    if (S.mat.map) {
+      S.mat2.map = S.mat.map; S.mat2.needsUpdate = true; S.m2.scale.copy(S.m.scale); S.m2.position.copy(S.m.position);
+      S.m2.visible = true; S.fade = 0;
+      const stepping = /walk|run/.test(f) && /walk|run/.test(S.cur);
+      S.fadeMs = stepping ? 110 : 260;
+    }
+    S.mat.map = tex; S.mat.needsUpdate = true; S.cur = f;
+  }
   const img = S.mat.map?.image; if (!img) return;
+  S.fade = Math.min(1, S.fade + dt * 1000 / S.fadeMs);
+  S.mat.opacity = smooth(S.fade); S.mat2.opacity = 1 - smooth(S.fade);
+  if (S.fade >= 1) S.m2.visible = false;
   const H = SPRITE_H[S.cur], asp = img.width / img.height;
   // mirror side-on poses so they face the way the character is heading
   const e = camera.matrixWorld.elements, side = Math.sin(a.heading) * e[0] + Math.cos(a.heading) * e[2];
   const native = SPRITE_FACE[S.cur.split('-')[1]] || 0;
   const flip = native && Math.sign(side || 1) !== native ? -1 : 1;
-  S.m.scale.set(H * asp * flip, H, 1);
+  if (Math.abs(side) > .25 || !native) S.flipT = flip;
+  S.flipV += ((S.flipT ?? flip) - S.flipV) * Math.min(1, dt * 12);   // turns smoothly instead of snapping
+  const fv = Math.sign(S.flipV) * Math.max(.15, Math.abs(S.flipV));
+  S.m.scale.set(H * asp * fv, H, 1);
+  // a soft rise-and-fall with each step, and a tiny lean into the walk
+  const moving = /walk|run/.test(S.cur);
+  const bob = moving ? Math.abs(Math.sin(a.phase * 2)) * (a.dog ? .03 : .022) : Math.sin(now * .0016 + a.phase) * .004;
+  S.m.position.y = bob; S.m.rotation.z = moving ? -fv * .025 + Math.sin(a.phase * 2) * .012 : 0;
   S.g.rotation.y = Math.atan2(camera.position.x - _wp.x, camera.position.z - _wp.z);
   S.m.position.z = a.sit > .06 ? .3 * Math.min(1, a.sit * 2) : 0;
+  if (a.sit > .06 && a.sit < .65) S.m.position.y -= Math.sin((a.sit - .06) / .59 * PI) * .04;
   const lvl = where === 'indoor' && room ? Math.max(room.spriteMin ?? .35, clamp(room.ambient.intensity / room.baseAmbient)) : 1;
   S.mat.color.setScalar(lvl);
   S.blob.position.set(_wp.x, _wp.y + .02, _wp.z);
@@ -946,11 +968,10 @@ function updateSprite(a) {
   if (roseHolder === a) {
     if (rose.parent !== S.g) S.g.add(rose);
     const W = H * asp;
-    if (S.cur === 'saro-offer') rose.position.set(.46 * W * flip, .63 * H, .05);
-    else if (S.cur === 'dagini-reach') rose.position.set(-.47 * W * flip, .63 * H, .05);
-    else if (S.cur.endsWith("-sit")) rose.position.set(.08, .38 * H, .34);
-    else rose.position.set(.1, .4 * H, .1);
-    rose.rotation.set(0, 0, S.cur === 'saro-offer' ? -.5 * flip : S.cur === 'dagini-reach' ? .5 * flip : .15);
+    if (S.cur === 'saro-offer') { rose.position.set(.44 * W * flip, .6 * H, .06); rose.rotation.set(0, 0, -1.25 * flip); }
+    else if (S.cur === 'dagini-reach') { rose.position.set(-.45 * W * flip, .6 * H, .06); rose.rotation.set(0, 0, 1.25 * flip); }
+    else if (S.cur.endsWith('-sit')) { rose.position.set(.06, .33 * H, .36); rose.rotation.set(0, 0, .5); }
+    else { rose.position.set(.08, .4 * H, .1); rose.rotation.set(0, 0, .55); }
   }
 }
 
@@ -1057,7 +1078,7 @@ function walkPlayer(dt) {
   const vz = fz * -input.y + rz * input.x;
   const m = Math.hypot(vx, vz);
   if (m < .01) return;
-  const speed = 2.1 * Math.min(1, m);
+  const speed = 1.65 * Math.min(1, m);
   const p = dagini.root.position, bx = p.x, bz = p.z;
   p.x += vx / m * speed * dt; p.z += vz / m * speed * dt;
   if (where === 'indoor') confine(dagini); else confineOutdoor(p);
@@ -1276,7 +1297,7 @@ function chapterPorch() {
   saro.root.visible = true; pixel.root.visible = true;
   saro.root.position.set(HOME.x - 3, HOME.y, HOME.z + 11.2); saro.heading = saro.targetHeading = PI; saro.behind = 1;
   saro.noGround = true; saro.root.position.y = HOME.y;
-  roseHolder = saro; rose.visible = false; rose.scale.setScalar(1.05);
+  roseHolder = saro; rose.visible = false; rose.scale.setScalar(.72);
   pixel.root.position.set(HOME.x - 3.4, HOME.y, HOME.z + 11.8); pixel.heading = pixel.targetHeading = PI; pixel.noGround = true;
   goal('Walk up to the green door and ring the bell');
   const bellSpot = HOME.clone().add(new THREE.Vector3(-3.1, 0, 8.4));
@@ -1689,7 +1710,7 @@ function frame(t, manual) {
   }
   updateCamera(dt, t);
   camera.updateMatrixWorld();
-  actors.forEach(updateSprite);
+  actors.forEach(a => updateSprite(a, dt));
   if (!$('tv').hidden) { camera.updateMatrixWorld(); placeTV(); }
   if (where === 'outdoor') sky.position.copy(camera.position);
   if (!window.__sim) renderer.render(scene, camera);
@@ -1727,7 +1748,7 @@ window.__game = { state, dagini, saro, car, rig, enterRoom };
 if (location.hash === '#preview') {
   $('title').hidden = true;
   actors.forEach(a => { a.root.visible = true; });
-  roseHolder = dagini; rose.scale.setScalar(1.05);
+  roseHolder = dagini; rose.scale.setScalar(.72);
   enterRoom(0).then(() => {
     saro.follow = pixel.follow = null; lock(true); hush(); goal('');
     dagini.root.position.set(-.45, 0, 1.2); dagini.heading = dagini.targetHeading = 0;
