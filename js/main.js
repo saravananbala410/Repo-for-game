@@ -1594,3 +1594,14 @@ if (location.hash === '#preview') {
     cine(new THREE.Vector3(0, 1.45, 3.3), new THREE.Vector3(0, 1.05, 1.2), 50);
   });
 }
+if (location.hash === '#test-sit') {
+  $('title').hidden = true; actors.forEach(a => { a.root.visible = true; });
+  enterRoom(1).then(async () => {
+    saro.follow = pixel.follow = null; lock(true);
+    dagini.root.position.set(-3.5, 0, -2.4);
+    await sitOn(dagini, R2.seats.guest);
+    console.log('SITTEST heading', dagini.heading.toFixed(2), 'target', dagini.targetHeading.toFixed(2), 'rotY', dagini.root.rotation.y.toFixed(2), 'pos', dagini.root.position.x.toFixed(2), dagini.root.position.z.toFixed(2));
+    await wait(1000);
+    console.log('SITTEST later heading', dagini.heading.toFixed(2));
+  });
+}
