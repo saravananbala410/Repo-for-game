@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0d1412">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Meet Me in the Hills</title>
-  <link rel="stylesheet" href="styles.css?v=1796915696">
+  <link rel="stylesheet" href="styles.css?v=1796915908">
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
-  <script type="module" src="js/main.js?v=1796915696"></script>
+  <script type="module" src="js/main.js?v=1796915908"></script>
 </head>
 <body>
   <canvas id="view"></canvas>
@@ -44,10 +44,13 @@
     <p class="hint">Best with sound on · Drag the circle on the right to move · Tap the gold button on the left to interact</p>
   </section>
 
-  <section class="overlay tv" id="tv" hidden>
-    <div class="screen"><div id="tv-player"></div></div>
-    <p id="tv-status">Starting the film…</p>
-    <button class="pill" id="tv-skip" type="button" hidden>Continue ⏭</button>
+  <section class="tv" id="tv" hidden>
+    <div class="tv-screen" id="tv-screen"><div id="tv-player"></div><div class="tv-shield"></div></div>
+    <div class="tv-bar">
+      <p id="tv-status"></p>
+      <button class="primary" id="tv-play" type="button" hidden>▶ Play</button>
+      <button class="pill" id="tv-skip" type="button" hidden>Continue ⏭</button>
+    </div>
   </section>
 
   <section class="overlay photo" id="photo" hidden>
@@ -64,6 +67,19 @@
       <button class="primary" id="poem-close" type="button">Fold the letter</button>
     </div>
   </section>
+
+  <section class="overlay ask" id="ask" hidden>
+    <div class="ask-card">
+      <p class="ask-line">Aasa vaika romba bayama irukku…<br>but somethings mela aasa vaikka thonuthu.<br>Puriyum nu nenaikiren.</p>
+      <p class="ask-q">Aasa vaikalama?</p>
+      <div class="ask-buttons">
+        <button class="primary" id="ask-yes" type="button">Aasa Vaikalam</button>
+        <button class="pill ask-no" id="ask-no" type="button">No</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="hearts" id="hearts" hidden></div>
 
   <section class="overlay end" id="end" hidden>
     <p class="kicker">THE END</p>

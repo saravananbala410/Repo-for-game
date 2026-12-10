@@ -152,16 +152,18 @@ const engine = {
 
 const song = new Audio('assets/media/listening.mp3');
 song.preload = 'auto';
-let analyser, freqData;
+let analyser, freqData, songGain;
 function routeSong() {
   if (analyser || !ac || ac.state !== 'running') return;
   try {
     const src = ac.createMediaElementSource(song);
     analyser = ac.createAnalyser(); analyser.fftSize = 256;
     freqData = new Uint8Array(analyser.frequencyBinCount);
-    src.connect(analyser); analyser.connect(ac.destination);
+    songGain = ac.createGain();
+    src.connect(analyser); analyser.connect(songGain); songGain.connect(ac.destination);
   } catch { analyser = null; }
 }
+function songVolume(v) { song.volume = clamp(v); if (songGain) songGain.gain.value = clamp(v); }
 function musicLevel(t) {
   if (analyser && !song.paused) {
     analyser.getByteFrequencyData(freqData);
@@ -260,8 +262,15 @@ function makeHuman(o) {
   const head = new THREE.Group(); head.position.y = .19; chest.add(head);
   const skull = mesh(new THREE.SphereGeometry(.115, 20, 16), skin, head, 0, .04, 0);
   skull.scale.set(...(o.face || [.9, 1.05, .95]));
+  let eyes = [];
+  if (o.photo) {
+    const tex = new THREE.TextureLoader().load(o.photo); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const fm = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .7, depthWrite: false });
+    const f = mesh(new THREE.SphereGeometry(.1185, 32, 24, PI / 2 - 1.05, 2.1, PI * .1, PI * .8), fm, head, 0, .035, .003, false);
+    f.scale.copy(skull.scale); f.renderOrder = 2;
+  } else {
   mesh(new THREE.SphereGeometry(.018, 8, 6), skin, head, 0, .03, .11);
-  const eyes = [1, -1].map(s => mesh(new THREE.SphereGeometry(.014, 8, 6), mat('#1a1210', { roughness: .2 }), head, .038 * s, .06, .098, false));
+  eyes = [1, -1].map(s => mesh(new THREE.SphereGeometry(.014, 8, 6), mat('#1a1210', { roughness: .2 }), head, .038 * s, .06, .098, false));
   [1, -1].forEach(s => mesh(box(.04, .008, .01), hair, head, .04 * s, .09, .1, false));
   if (o.smile) {
     const sm = mesh(new THREE.TorusGeometry(.03, .007, 6, 14, PI), mat('#8c3a3a'), head, 0, -.005, .104, false); sm.rotation.z = PI;
@@ -272,6 +281,7 @@ function makeHuman(o) {
     b.scale.set(.93, 1.08, .99);
     mesh(box(.07, .014, .014), hair, head, 0, .0, .112, false);
     mesh(box(.035, .008, .01), mat('#6e3a33'), head, 0, -.018, .122, false);
+  }
   }
   const cap = mesh(new THREE.SphereGeometry(.125, 20, 12, 0, PI * 2, 0, PI * .55), hair, head, 0, .05, -.012);
   cap.scale.set(.95, 1.05, 1.02);
@@ -356,11 +366,11 @@ function makeDog() {
   const head = new THREE.Group(); head.position.set(0, .52, .27); body.add(head);
   mesh(new THREE.SphereGeometry(.135, 16, 14), fur, head).scale.set(1, .95, 1);
   mesh(new THREE.SphereGeometry(.12, 12, 10), fur, body, 0, .43, .12).scale.set(1.15, 1, 1);
-  const snout = mesh(new THREE.SphereGeometry(.065, 12, 10), white, head, 0, -.035, .11); snout.scale.set(1, .8, 1.1);
-  mesh(new THREE.SphereGeometry(.026, 10, 8), dark, head, 0, -.015, .18);
-  const tongue = mesh(new THREE.SphereGeometry(.025, 8, 6), mat('#e8768a'), head, 0, -.085, .14, false); tongue.scale.set(1, 1.5, .5);
+  const ptex = new THREE.TextureLoader().load('assets/faces/pixel.png'); ptex.colorSpace = THREE.SRGBColorSpace;
+  const pf = mesh(new THREE.SphereGeometry(.14, 28, 20, PI / 2 - 1.0, 2.0, PI * .12, PI * .76), new THREE.MeshStandardMaterial({ map: ptex, transparent: true, roughness: .9, depthWrite: false }), head, 0, 0, .004, false);
+  pf.scale.set(1, .95, 1); pf.renderOrder = 2;
+  void dark; void white;
   [1, -1].forEach(s => {
-    mesh(new THREE.SphereGeometry(.018, 8, 6), dark, head, .048 * s, .03, .115, false);
     const ear = mesh(new THREE.SphereGeometry(.055, 10, 8), mat('#cf9a5a', { roughness: 1 }), head, .115 * s, -.02, -.01);
     ear.scale.set(.45, 1.25, .9); ear.rotation.z = .25 * s;
   });
@@ -775,9 +785,9 @@ function buildRooms() {
   [.85, .42].forEach((y, i) => { mesh(new THREE.CylinderGeometry(.17 - i * .04, .17 - i * .04, .03, 24), mat('#2c2d33', { roughness: .9 }), spk, 0, y, .23).rotation.x = PI / 2; });
   props.speakerLed = mesh(new THREE.SphereGeometry(.025, 8, 6), new THREE.MeshStandardMaterial({ color: '#331111', emissive: '#ff2040', emissiveIntensity: .3 }), spk, .18, 1.07, .23, false);
   props.speakerCones = spk;
-  chair(R2.g, -.7, -.3, PI, '#7a2e3a', true); chair(R2.g, .7, -.3, PI, '#7a2e3a', true);
-  R2.seats = { guest: { x: -.7, z: -.3, y: .51, h: PI }, host: { x: .7, z: -.3, y: .51, h: PI } };
-  R2.obstacles.push({ x: -.7, z: -.3, r: .5 }, { x: .7, z: -.3, r: .5 }, { x: -4.1, z: -3.2, r: .45 });
+  chair(R2.g, -.7, -.9, 0, '#7a2e3a', true); chair(R2.g, .7, -.9, 0, '#7a2e3a', true);
+  R2.seats = { guest: { x: -.7, z: -.9, y: .51, h: 0 }, host: { x: .7, z: -.9, y: .51, h: 0 } };
+  R2.obstacles.push({ x: -.7, z: -.9, r: .5 }, { x: .7, z: -.9, r: .5 }, { x: -4.1, z: -3.2, r: .45 });
   rug(R2.g, 0, -.6, 3.4, 2.6, '#2a2440', '#ad8bff');
   plant(R2.g, 4.3, 3, 1.1);
   // wall light show
@@ -862,9 +872,9 @@ function buildRooms() {
    ========================================================= */
 const car = makeCar(); outdoor.add(car);
 // Dagini: orange tee, long straight dark-brown hair with golden ends, round smiling face
-const dagini = makeHuman({ skin: '#c08a63', top: '#d8701c', bottom: '#46557a', shoes: '#f1ece4', hair: '#2b1a12', hairTips: '#a8743f', scale: .93, longHair: true, hem: true, sleeves: 'short', face: [.95, 1.0, .95], smile: true });
+const dagini = makeHuman({ photo: 'assets/faces/dagini.png', skin: '#c98c66', top: '#d8701c', bottom: '#46557a', shoes: '#f1ece4', hair: '#2b1a12', hairTips: '#a8743f', scale: .93, longHair: true, hem: true, sleeves: 'short', face: [.95, 1.0, .95], smile: true });
 // Saro: light-blue knit hoodie, curly black hair, beard and moustache, black watch
-const saro = makeHuman({ skin: '#a36c47', top: '#b4c6e0', bottom: '#4f5d78', shoes: '#2a2522', hair: '#120d0a', scale: 1.04, curly: true, beard: true, hood: true, hem: true, watch: true, face: [.88, 1.08, .95] });
+const saro = makeHuman({ photo: 'assets/faces/saro.png', skin: '#a8714f', top: '#b4c6e0', bottom: '#4f5d78', shoes: '#2a2522', hair: '#120d0a', scale: 1.04, curly: true, hood: true, hem: true, watch: true, face: [.88, 1.08, .95] });
 const pixel = makeDog();
 const rose = makeRose();
 const actors = [dagini, saro, pixel];
@@ -1268,7 +1278,7 @@ async function enterRoom(i) {
   pixel.follow = dagini; pixel.followAngle = PI - 1.1; pixel.followDist = 1.2;
   r.doorPivot.rotation.y = 0; r.doorGlow.material.opacity = 0; r.unlocked = false;
   place(`${ROOM_NAMES[i]} · ${i + 1}/5`);
-  rig.mode = 'room'; state.mode = 'walk';
+  rig.mode = 'room'; state.mode = 'walk'; state.camYaw = PI;
   updateCamera(1, 0); snapCamera();
   await fadeIn();
   setItems([]);
@@ -1330,7 +1340,7 @@ function roomSong() {
 async function songScene() {
   lock(true); state.markerFn = null; showMarker(null); goal(''); hush();
   routeSong();
-  song.currentTime = 0; song.volume = 1;
+  song.currentTime = 0; songVolume(1);
   await face(dagini, Math.atan2(-4.1 + 3.5, -3.2 + 2.4));
   await tween(400, k => { dagini.reach = k * .6; });
   sfx.click(); props.speakerLed.material.emissive.set('#40ff90'); props.speakerLed.material.emissiveIntensity = 3;
@@ -1338,10 +1348,10 @@ async function songScene() {
   saro.follow = pixel.follow = null;
   say('Saro', 'Now come sit with me.');
   cine(new THREE.Vector3(2.5, 2.6, 4), new THREE.Vector3(0, .8, -.6), 1.6);
-  await Promise.all([sitOn(dagini, R2.seats.guest), (async () => { await wait(250); await sitOn(saro, R2.seats.host); })(), moveTo(pixel, 0, .4, 1.2).then(async () => { pixel.targetHeading = PI; await dogSit(true); })]);
+  await Promise.all([sitOn(dagini, R2.seats.guest), (async () => { await wait(250); await sitOn(saro, R2.seats.host); })(), moveTo(pixel, 0, -.2, 1.2).then(async () => { pixel.targetHeading = 0; await dogSit(true); })]);
   hush();
-  // camera behind the two chairs, looking at the wall
-  cine(new THREE.Vector3(0, 1.75, 3.2), new THREE.Vector3(0, 1.4, -4), 1.1);
+  // camera in front of the two of them, the light show on the wall behind
+  cine(new THREE.Vector3(0, 1.35, 2.7), new THREE.Vector3(0, 1.15, -1.2), 1.1);
   // lights go down, wall colours come up
   await tween(1800, k => { room.ambient.intensity = lerp(R2.baseAmbient, .03, k); room.lamp.intensity = lerp(R2.baseLamp, 0, k); props.show.level = k; });
   playSong();
@@ -1353,8 +1363,8 @@ function playSong() {
     if (finished) return; finished = true;
     song.removeEventListener('timeupdate', onTime); song.removeEventListener('ended', finish);
     ui.skip.hidden = true;
-    await tween(1200, k => { song.volume = 1 - k; });
-    song.pause(); song.volume = 1;
+    await tween(1200, k => { songVolume(1 - k); });
+    song.pause(); songVolume(1);
     await tween(1800, k => { room.ambient.intensity = lerp(.03, R2.baseAmbient, k); room.lamp.intensity = lerp(0, R2.baseLamp, k); props.show.level = 1 - k; });
     await say('Saro', 'That song always makes me think of you.');
     rig.mode = 'room';
@@ -1410,18 +1420,29 @@ async function cinemaScene() {
   saro.follow = pixel.follow = null;
   cine(new THREE.Vector3(1.8, 2.2, 4.6), new THREE.Vector3(0, .8, .8), 1.6);
   await Promise.all([sitOn(dagini, R3.seats.guest), (async () => { await wait(250); await sitOn(saro, R3.seats.host); })(), moveTo(pixel, 1.25, .2, 1.2).then(async () => { pixel.targetHeading = PI; await dogSit(true); })]);
-  cine(new THREE.Vector3(0, 1.7, 3.4), new THREE.Vector3(0, 1.4, -4), 1.2);
+  cine(new THREE.Vector3(0, 1.6, 2.3), new THREE.Vector3(0, 1.55, -4), 1.2);
   await tween(1500, k => { room.ambient.intensity = lerp(.9, .05, k); room.lamp.intensity = lerp(60, 0, k); props.tvScreen.material.emissiveIntensity = k * 1.2; });
   await wait(400);
   playFilm();
 }
+const tvCorners = [[-1.55, .875], [1.55, .875], [-1.55, -.875], [1.55, -.875]].map(([x, y]) => new THREE.Vector3(x, y, 0));
+function placeTV() {
+  const el = $('tv-screen'), v = new THREE.Vector3();
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const c of tvCorners) {
+    v.copy(c).applyMatrix4(props.tvScreen.matrixWorld).project(camera);
+    const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
+}
 function playFilm() {
-  const tv = $('tv'), status = $('tv-status'), btn = $('tv-skip');
-  tv.hidden = false; btn.hidden = true; status.textContent = 'Starting the film…';
-  let player, poll, done = false;
+  const tv = $('tv'), status = $('tv-status'), btn = $('tv-skip'), play = $('tv-play');
+  tv.hidden = false; btn.hidden = true; play.hidden = true; status.textContent = 'The film is starting on the TV…';
+  let player, poll, done = false, started = false;
   const finish = async () => {
     if (done) return; done = true;
-    clearInterval(poll); try { player?.destroy(); } catch {}
+    clearInterval(poll); clearTimeout(nudge); try { player?.destroy(); } catch {}
     $('tv-player').replaceWith(Object.assign(document.createElement('div'), { id: 'tv-player' }));
     tv.hidden = true;
     await tween(1500, k => { room.ambient.intensity = lerp(.05, .9, k); room.lamp.intensity = lerp(0, 60, k); props.tvScreen.material.emissiveIntensity = 1.2 * (1 - k); });
@@ -1432,22 +1453,24 @@ function playFilm() {
     unlockDoor();
   };
   btn.onclick = finish;
-  const fallback = msg => { status.textContent = msg; btn.hidden = false; };
+  play.onclick = () => { try { player.unMute(); player.setVolume(100); player.playVideo(); } catch {} };
+  const nudge = setTimeout(() => { if (!started) { play.hidden = false; status.textContent = 'Tap “Play” to start the film.'; } }, 3000);
+  const fallback = msg => { status.textContent = msg; btn.hidden = false; play.hidden = true; };
   loadYouTube().then(YT => {
     player = new YT.Player('tv-player', {
       videoId: 'vg6fuN0oO2Y', width: '100%', height: '100%',
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, modestbranding: 1, cc_load_policy: 0 },
       events: {
-        onReady: e => { e.target.playVideo(); status.textContent = 'Tap play if the video doesn’t start on its own.'; },
+        onReady: e => { e.target.unMute(); e.target.setVolume(100); e.target.playVideo(); },
         onStateChange: e => {
-          if (e.data === YT.PlayerState.PLAYING) status.textContent = 'Enjoy the film.';
+          if (e.data === YT.PlayerState.PLAYING) { started = true; play.hidden = true; status.textContent = ''; }
           if (e.data === YT.PlayerState.ENDED) finish();
         },
         onError: () => fallback('This video can’t play here. Tap Continue.')
       }
     });
     poll = setInterval(() => {
-      try { const d = player.getDuration(), c = player.getCurrentTime(); if (d > 0 && c >= d * .5 && btn.hidden) { btn.hidden = false; status.textContent = 'You can continue whenever you like.'; } } catch {}
+      try { const d = player.getDuration(), c = player.getCurrentTime(); if (d > 0 && c >= d * .5 && btn.hidden) { btn.hidden = false; } } catch {}
     }, 500);
   }).catch(() => fallback('The video couldn’t load (check your connection). Tap Continue.'));
 }
@@ -1501,12 +1524,53 @@ async function readLetter() {
     await say('Saro', 'Thank you for coming tonight, Dagini.');
     await say('Dagini', 'Thank you for all of this, Saro. I’ll remember it.');
     await wait(800); hush();
-    await fadeOut();
     ui.controls.hidden = true; goal('');
-    $('end').hidden = false;
-    rig.mode = 'orbit'; setOutdoor(); actors.forEach(a => { a.root.visible = false; });
-    await fadeIn();
+    askQuestion();
   };
+}
+
+function askQuestion() {
+  const ask = $('ask'), yes = $('ask-yes'), no = $('ask-no');
+  ask.hidden = false;
+  // "No" never lets itself be caught
+  const dodge = e => {
+    e?.preventDefault?.();
+    const r = no.getBoundingClientRect(), pad = 16;
+    let x, y, tries = 0;
+    do {
+      x = pad + Math.random() * (innerWidth - r.width - pad * 2);
+      y = pad + Math.random() * (innerHeight - r.height - pad * 2);
+    } while (tries++ < 20 && Math.hypot(x - r.left, y - r.top) < 140);
+    no.classList.add('loose');
+    no.style.left = x + 'px'; no.style.top = y + 'px';
+  };
+  ['pointerenter', 'pointerdown', 'touchstart', 'focus', 'click'].forEach(t => no.addEventListener(t, dodge, { passive: false }));
+  yes.onclick = async () => {
+    ask.hidden = true; no.remove();
+    audioCtx(); routeSong();
+    // 10 seconds of the song, from 1:14 to 1:24, slowly fading out
+    song.currentTime = 74; songVolume(1);
+    song.play().catch(() => {});
+    tween(10000, k => { songVolume(1 - k); if (k >= 1) song.pause(); }, k => k);
+    sfx.chime();
+    hearts();
+    await wait(1200);
+    $('end').hidden = false;
+    await wait(8800);
+    song.pause(); songVolume(1);
+  };
+}
+function hearts() {
+  const box = $('hearts');
+  box.hidden = false;
+  for (let i = 0; i < 28; i++) {
+    const h = document.createElement('i');
+    h.textContent = '❤';
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDelay = (Math.random() * 4) + 's';
+    h.style.fontSize = (18 + Math.random() * 26) + 'px';
+    box.append(h);
+  }
 }
 
 /* =========================================================
@@ -1552,6 +1616,7 @@ function frame(t, manual) {
     if (roomIndex === 4) props.candles.forEach((c, i) => { const f = .85 + Math.sin(t * .013 + i * 3) * .08 + Math.sin(t * .031 + i) * .06; c.flame.scale.set(1, 1.8 * f, 1); c.fl.material.opacity = .5 * f; c.fl.lookAt(camera.position); if (c.light) c.light.intensity = 2.2 * f; });
   }
   updateCamera(dt, t);
+  if (!$('tv').hidden) { camera.updateMatrixWorld(); placeTV(); }
   if (where === 'outdoor') sky.position.copy(camera.position);
   if (!window.__sim) renderer.render(scene, camera);
 }
@@ -1570,6 +1635,8 @@ const begin = $('begin');
 begin.disabled = false; begin.textContent = 'Begin';
 begin.addEventListener('click', async () => {
   audioCtx();
+  try { await ac?.resume(); } catch {}
+  routeSong();
   song.muted = true;
   song.play().then(() => { song.pause(); song.currentTime = 0; song.muted = false; }).catch(() => { song.muted = false; });
   await fadeOut();
@@ -1594,19 +1661,4 @@ if (location.hash === '#preview') {
     pixel.root.position.set(1.2, 0, 1.6); pixel.heading = pixel.targetHeading = -.6;
     cine(new THREE.Vector3(0, 1.45, 3.3), new THREE.Vector3(0, 1.05, 1.2), 50);
   });
-}
-if (location.hash === '#test-sit') {
-  $('title').hidden = true; actors.forEach(a => { a.root.visible = true; });
-  let T = performance.now() + 1000; window.__sim = true;
-  const sim = async ms => { const end = T + ms; while (T < end) { T += 33; frame(T, true); await null; await null; } };
-  (async () => {
-    const p = enterRoom(1); await sim(2000); await p;
-    saro.follow = pixel.follow = null; lock(true);
-    dagini.root.position.set(-3.5, 0, -2.4);
-    const done = Promise.all([sitOn(dagini, R2.seats.guest), sitOn(saro, R2.seats.host)]); await sim(12000); await done;
-    console.log('SITTEST heading', dagini.heading.toFixed(2), 'target', dagini.targetHeading.toFixed(2), 'rotY', dagini.root.rotation.y.toFixed(2), 'pos', dagini.root.position.x.toFixed(2), dagini.root.position.z.toFixed(2), 'sit', dagini.sit);
-    cine(new THREE.Vector3(0, 1.75, 3.2), new THREE.Vector3(0, 1.4, -4), 50);
-    await sim(1200);
-    window.__sim = false; last = performance.now(); state.locked = true;
-  })();
 }
