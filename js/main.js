@@ -1197,7 +1197,7 @@ async function chapterCar() {
   rig.mode = 'follow'; updateCamera(1, 0); snapCamera();
   ui.controls.hidden = false; state.mode = 'walk'; lock(false);
   goal('Walk to the driver’s door (right side of the car)');
-  say('Message from Saro', 'Evening, Dagini! Pixel and I are waiting at the cottage up in the hills. Drive up whenever you’re ready.');
+  say('A note on the car', 'Dagini, take the car and follow the road up into the hills. Don’t stop until you see a little cottage with a green door.');
   const doorSpot = () => carLocal(-1.3, -.62);
   setItems([{ at: doorSpot, r: 1.4, label: 'Open the door', run: getInCar }]);
   state.markerFn = doorSpot;
@@ -1241,7 +1241,7 @@ async function startDrive() {
   state.mode = 'drive'; rig.mode = 'chase';
   $('telemetry').hidden = false;
   goal('Stick up to drive · left / right to steer · down to brake');
-  say('Saro', 'Follow the road uphill. You can’t miss the cottage with the green door.');
+  say('Dagini', 'Okay… up into the hills. Let’s see where this road goes.');
 }
 
 function updateDrive(dt) {
@@ -1257,7 +1257,7 @@ function updateDrive(dt) {
     const left = Math.max(0, PARK_S - D.s);
     D.speed = Math.min(D.speed + 4 * dt, Math.sqrt(2 * 2.6 * left) + .02, 22);
     D.lat += (0 - D.lat) * (1 - Math.exp(-dt * 1.5)); D.steer *= .9;
-    if (!D.told) { D.told = true; goal('Almost there: the car parks itself in the driveway'); say('Saro', 'There it is! Just relax, the car will pull into the driveway.'); }
+    if (!D.told) { D.told = true; goal('Almost there: the car parks itself in the driveway'); say('Dagini', 'A cottage with a green door… this must be it.'); }
   }
   D.s = Math.min(PARK_S, D.s + D.speed * dt);
   const u = D.s / ROAD_LEN, p = road.getPointAt(u), t = road.getTangentAt(u);
@@ -1281,7 +1281,7 @@ async function parked() {
   place('Hilltop House'); goal('');
   await wait(600);
   goal('Tap “Get out of the car” to step out');
-  say('Saro', 'Perfect parking! Come on out, I’ll get the door.');
+  say('Dagini', 'The lights are on inside. I wonder who’s here…');
   state.items = [{ at: () => dagini.root.getWorldPosition(new THREE.Vector3()), anywhere: true, label: 'Get out of the car', run: getOut }];
   lock(false);
 }
@@ -1769,5 +1769,6 @@ if (location.hash === '#preview') {
   });
 }
 // Preview link for the final question: #ask
-if (location.hash === '#ask') { $('title').hidden = true; askQuestion(); }
+if (location.hash === '#ask') { $('title').hidden = true; document.querySelector('.hud').hidden = true; $('memory').hidden = false; askQuestion(); }
+if (location.hash === '#ending') { $('title').hidden = true; document.querySelector('.hud').hidden = true; $('memory').hidden = false; $('end').hidden = false; }
 if (location.hash === '#memory') { $('title').hidden = true; document.querySelector('.hud').hidden = true; $('memory').hidden = false; }

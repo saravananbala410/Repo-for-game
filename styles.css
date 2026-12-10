@@ -108,3 +108,10 @@ h1 em { color: var(--gold); }
 @keyframes wag { 50% { transform: rotate(-2deg) translateY(-2px); } }
 @media (orientation: portrait) { .memory-art { animation-name: drift-portrait; } }
 @keyframes drift-portrait { from { transform: scale(1.15); } to { transform: scale(1.25); } }
+
+/* phones held upright: messages go to the top so they never cover the characters */
+@media (max-width: 600px) and (orientation: portrait) {
+  .dialogue { top: calc(var(--st) + 104px); bottom: auto; }
+  .telemetry { top: auto; right: auto; left: 50%; transform: translateX(-50%); bottom: calc(var(--sb) + 40px); width: 108px; padding: 8px 10px; text-align: center; }
+  .telemetry b { font-size: 24px; }
+}
