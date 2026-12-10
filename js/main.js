@@ -948,8 +948,8 @@ function updateSprite(a) {
     const W = H * asp;
     if (S.cur === 'saro-offer') rose.position.set(.46 * W * flip, .63 * H, .05);
     else if (S.cur === 'dagini-reach') rose.position.set(-.47 * W * flip, .63 * H, .05);
-    else if (S.cur.endsWith('-sit')) rose.position.set(.05, .5 * H, .32);
-    else rose.position.set(.06, .6 * H, .08);
+    else if (S.cur.endsWith("-sit")) rose.position.set(.08, .38 * H, .34);
+    else rose.position.set(.1, .4 * H, .1);
     rose.rotation.set(0, 0, S.cur === 'saro-offer' ? -.5 * flip : S.cur === 'dagini-reach' ? .5 * flip : .15);
   }
 }
@@ -1276,7 +1276,7 @@ function chapterPorch() {
   saro.root.visible = true; pixel.root.visible = true;
   saro.root.position.set(HOME.x - 3, HOME.y, HOME.z + 11.2); saro.heading = saro.targetHeading = PI; saro.behind = 1;
   saro.noGround = true; saro.root.position.y = HOME.y;
-  roseHolder = saro; rose.visible = false; rose.scale.setScalar(1.4);
+  roseHolder = saro; rose.visible = false; rose.scale.setScalar(1.05);
   pixel.root.position.set(HOME.x - 3.4, HOME.y, HOME.z + 11.8); pixel.heading = pixel.targetHeading = PI; pixel.noGround = true;
   goal('Walk up to the green door and ring the bell');
   const bellSpot = HOME.clone().add(new THREE.Vector3(-3.1, 0, 8.4));
@@ -1727,7 +1727,7 @@ window.__game = { state, dagini, saro, car, rig, enterRoom };
 if (location.hash === '#preview') {
   $('title').hidden = true;
   actors.forEach(a => { a.root.visible = true; });
-  roseHolder = dagini; rose.scale.setScalar(1.4);
+  roseHolder = dagini; rose.scale.setScalar(1.05);
   enterRoom(0).then(() => {
     saro.follow = pixel.follow = null; lock(true); hush(); goal('');
     dagini.root.position.set(-.45, 0, 1.2); dagini.heading = dagini.targetHeading = 0;
