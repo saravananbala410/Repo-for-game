@@ -1659,10 +1659,22 @@ function askQuestion() {
     song.currentTime = 100; songVolume(0);
     song.play().catch(() => {});
     await tween(10000, k => songVolume(.05 + .95 * k), k => k);
-    $('end').hidden = false;
-    await tween(900, k => songVolume(1 - k), k => k);
-    song.pause(); songVolume(1);
+    // the original ending: fade to the hills circling around the cottage
+    const fadeSong = tween(2400, k => songVolume(1 - k), k => k).then(() => { song.pause(); songVolume(1); });
+    await fadeOut();
+    showEnding();
+    await fadeIn();
+    await fadeSong;
   };
+}
+function showEnding() {
+  $('memory').hidden = true; $('ask').hidden = true;
+  ui.controls.hidden = true; goal(''); hush();
+  document.querySelector('.hud').hidden = true;
+  showMarker(null); rose.visible = false; roseHolder = null;
+  setOutdoor(); actors.forEach(a => { a.root.visible = false; });
+  rig.mode = 'orbit'; updateCamera(1, 0); snapCamera();
+  $('end').hidden = false;
 }
 function hearts() {
   const box = $('hearts');
@@ -1770,5 +1782,5 @@ if (location.hash === '#preview') {
 }
 // Preview link for the final question: #ask
 if (location.hash === '#ask') { $('title').hidden = true; document.querySelector('.hud').hidden = true; $('memory').hidden = false; askQuestion(); }
-if (location.hash === '#ending') { $('title').hidden = true; document.querySelector('.hud').hidden = true; $('memory').hidden = false; $('end').hidden = false; }
+if (location.hash === '#ending') { $('title').hidden = true; showEnding(); }
 if (location.hash === '#memory') { $('title').hidden = true; document.querySelector('.hud').hidden = true; $('memory').hidden = false; }
