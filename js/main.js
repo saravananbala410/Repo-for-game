@@ -1513,8 +1513,9 @@ async function readLetter() {
    LOOP
    ========================================================= */
 let last = performance.now();
-function frame(t) {
-  requestAnimationFrame(frame);
+function frame(t, manual) {
+  if (!manual) requestAnimationFrame(frame);
+  if (window.__sim && !manual) return;
   const dt = Math.min(.05, (t - last) / 1000); last = t; now = t;
   readInput();
   runJobs();
@@ -1552,7 +1553,7 @@ function frame(t) {
   }
   updateCamera(dt, t);
   if (where === 'outdoor') sky.position.copy(camera.position);
-  renderer.render(scene, camera);
+  if (!window.__sim) renderer.render(scene, camera);
 }
 
 /* ---------- boot ---------- */
@@ -1596,12 +1597,15 @@ if (location.hash === '#preview') {
 }
 if (location.hash === '#test-sit') {
   $('title').hidden = true; actors.forEach(a => { a.root.visible = true; });
-  enterRoom(1).then(async () => {
+  let T = performance.now() + 1000; window.__sim = true;
+  const sim = async ms => { const end = T + ms; while (T < end) { T += 33; frame(T, true); await null; await null; } };
+  (async () => {
+    const p = enterRoom(1); await sim(2000); await p;
     saro.follow = pixel.follow = null; lock(true);
     dagini.root.position.set(-3.5, 0, -2.4);
-    await sitOn(dagini, R2.seats.guest);
-    console.log('SITTEST heading', dagini.heading.toFixed(2), 'target', dagini.targetHeading.toFixed(2), 'rotY', dagini.root.rotation.y.toFixed(2), 'pos', dagini.root.position.x.toFixed(2), dagini.root.position.z.toFixed(2));
-    await wait(1000);
-    console.log('SITTEST later heading', dagini.heading.toFixed(2));
-  });
+    const done = sitOn(dagini, R2.seats.guest); await sim(9000); await done;
+    console.log('SITTEST heading', dagini.heading.toFixed(2), 'target', dagini.targetHeading.toFixed(2), 'rotY', dagini.root.rotation.y.toFixed(2), 'pos', dagini.root.position.x.toFixed(2), dagini.root.position.z.toFixed(2), 'sit', dagini.sit);
+    cine(new THREE.Vector3(0, 1.75, 3.2), new THREE.Vector3(0, 1.4, -4), 50); await sim(300);
+    window.__sim = false; renderer.render(scene, camera);
+  })();
 }
