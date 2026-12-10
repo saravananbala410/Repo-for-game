@@ -267,7 +267,7 @@ function makeHuman(o) {
     mesh(box(.045, .012, .006), mat('#fbf6ee'), head, 0, -.02, .106, false);
   } else mesh(box(.04, .008, .01), mat('#7c3e3a'), head, 0, -.015, .104, false);
   if (o.beard) {
-    const b = mesh(new THREE.SphereGeometry(.121, 18, 12, 0, PI * 2, PI * .56, PI * .44), hair, head, 0, .04, .004);
+    const b = mesh(new THREE.SphereGeometry(.121, 18, 12, 0, PI * 2, PI * .66, PI * .34), hair, head, 0, .04, .004);
     b.scale.set(.93, 1.08, .99);
     mesh(box(.07, .014, .014), hair, head, 0, .0, .112, false);
     mesh(box(.035, .008, .01), mat('#6e3a33'), head, 0, -.018, .122, false);
