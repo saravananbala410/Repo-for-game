@@ -1667,3 +1667,5 @@ if (location.hash === '#preview') {
     cine(new THREE.Vector3(0, 1.45, 3.3), new THREE.Vector3(0, 1.05, 1.2), 50);
   });
 }
+// Preview link for the final question: #ask
+if (location.hash === '#ask') { $('title').hidden = true; askQuestion(); }
