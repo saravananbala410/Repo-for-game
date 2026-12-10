@@ -107,6 +107,7 @@ function say(who, text, hold) {
   });
 }
 const hush = () => { clearInterval(typing?.timer); ui.dialogue.hidden = true; };
+ui.goal.addEventListener('click', () => { if (ui.goal.classList.contains('tap')) ui.action.click(); });
 const goal = t => { ui.goal.hidden = !t; ui.goal.textContent = t || ''; };
 const place = t => { ui.location.textContent = t; };
 async function fadeOut() { ui.fade.classList.add('on'); await wait(650); }
@@ -1050,6 +1051,7 @@ function updateAction() {
     currentItem = found;
     ui.action.hidden = !found;
     if (found) ui.action.textContent = found.label;
+    ui.goal.classList.toggle('tap', !!found?.anywhere);
   }
 }
 ui.action.addEventListener('click', () => {
@@ -1160,9 +1162,9 @@ async function parked() {
   car.userData.wheels.forEach(w => { w.hub.rotation.y = 0; });
   place('Hilltop House'); goal('');
   await wait(600);
-  goal('Tap “Get out” to step out of the car');
+  goal('Tap “Get out of the car” to step out');
   say('Saro', 'Perfect parking! Come on out, I’ll get the door.');
-  state.items = [{ at: () => dagini.root.getWorldPosition(new THREE.Vector3()), anywhere: true, label: 'Get out', run: getOut }];
+  state.items = [{ at: () => dagini.root.getWorldPosition(new THREE.Vector3()), anywhere: true, label: 'Get out of the car', run: getOut }];
   lock(false);
 }
 
