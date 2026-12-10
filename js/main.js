@@ -904,17 +904,20 @@ actors.forEach(a => {
   const g = new THREE.Group(); scene.add(g);
   const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .04, side: THREE.DoubleSide, depthWrite: false });
   const m = new THREE.Mesh(spriteGeo, mat); g.add(m); m.renderOrder = 3;
+  const shMat = new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, alphaTest: .3, depthWrite: false, side: THREE.DoubleSide });
+  const shGeo = new THREE.PlaneGeometry(1, 1); shGeo.translate(0, .5, 0); shGeo.rotateX(-PI / 2);
+  const shadow = new THREE.Mesh(shGeo, shMat); scene.add(shadow);
   const mat2 = mat.clone();
   const m2 = new THREE.Mesh(spriteGeo, mat2); g.add(m2); m2.renderOrder = 2; m2.visible = false;
   const blob = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: glowTex, color: '#000', transparent: true, opacity: .45, depthWrite: false }));
   blob.position.y = .02; scene.add(blob);
-  a.sprite = { g, m, mat, m2, mat2, blob, cur: '', fade: 1, fadeMs: 200, flipV: 1 };
+  a.sprite = { g, m, mat, m2, mat2, blob, shadow, shMat, cur: '', fade: 1, fadeMs: 200, flipV: 1 };
 });
 const _wp = new THREE.Vector3();
 function updateSprite(a, dt = .016) {
   const S = a.sprite;
   const show = a.root.visible && !a.inCar && (where === 'outdoor' ? outdoor.visible : true);
-  S.g.visible = S.blob.visible = show;
+  S.g.visible = S.blob.visible = S.shadow.visible = show;
   if (!show) return;
   a.root.getWorldPosition(_wp);
   S.g.position.copy(_wp);
@@ -961,8 +964,18 @@ function updateSprite(a, dt = .016) {
   S.m.position.z = a.sit > .06 ? .3 * Math.min(1, a.sit * 2) : 0;
   if (a.sit > .06 && a.sit < .65) S.m.position.y -= Math.sin((a.sit - .06) / .59 * PI) * .04;
   const lvl = where === 'indoor' && room ? Math.max(room.spriteMin ?? .35, clamp(room.ambient.intensity / room.baseAmbient)) : 1;
-  S.mat.color.setScalar(lvl);
+  if (where === 'outdoor') S.mat.color.setRGB(1, .93, .84); else S.mat.color.setScalar(lvl);
+  S.mat2.color.copy(S.mat.color);
   S.blob.position.set(_wp.x, _wp.y + .02, _wp.z);
+  // silhouette shadow stretched along the ground, away from the sun / room lamp
+  if (S.shMat.map !== S.mat.map) { S.shMat.map = S.mat.map; S.shMat.needsUpdate = true; }
+  let away, len, op;
+  if (where === 'outdoor') { away = Math.atan2(-SUN_DIR.x, -SUN_DIR.z); len = 1.6; op = .3; }
+  else { const lp = room.lamp.position; away = Math.atan2(_wp.x - lp.x, _wp.z - lp.z); len = .75; op = .22 * clamp(room.lamp.intensity / room.baseLamp); }
+  S.shadow.position.set(_wp.x, _wp.y + .025, _wp.z);
+  S.shadow.rotation.y = away;
+  S.shadow.scale.set(H * asp * Math.abs(fv), 1, -H * len);
+  S.shMat.opacity = op * (a.sit > .5 ? .6 : 1);
   const bw = a.dog ? .55 : .75; S.blob.scale.set(bw, 1, bw * .6);
   // the rose rides in the holder's hand
   if (roseHolder === a) {
@@ -1641,15 +1654,13 @@ function askQuestion() {
   yes.onclick = async () => {
     ask.hidden = true; no.remove();
     audioCtx(); routeSong();
-    // 10 seconds of the song, from 1:14 to 1:24, slowly fading out
-    song.currentTime = 74; songVolume(1);
+    // the painted picture stays on screen while 1:40–1:50 of the song swells up
+    $('memory').hidden = false;
+    song.currentTime = 100; songVolume(0);
     song.play().catch(() => {});
-    tween(10000, k => { songVolume(1 - k); if (k >= 1) song.pause(); }, k => k);
-    sfx.chime();
-    hearts();
-    await wait(1200);
+    await tween(10000, k => songVolume(.05 + .95 * k), k => k);
     $('end').hidden = false;
-    await wait(8800);
+    await tween(900, k => songVolume(1 - k), k => k);
     song.pause(); songVolume(1);
   };
 }
