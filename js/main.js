@@ -760,13 +760,13 @@ function buildRooms() {
   [-2.2].forEach(x => { mesh(box(.07, 1.95, .06), mat('#5b3d2a'), R1.g, x, 1.65, -3.86); });
   mesh(box(4.4, .1, .4), mat('#5b3d2a'), R1.g, -2.2, .52, -3.8);
   const sunIn = new THREE.SpotLight('#ffb070', 40, 14, .7, .7, 1.5); sunIn.position.set(-2.2, 2.4, -3.6); sunIn.target.position.set(-2.2, 0, -1.5); R1.g.add(sunIn, sunIn.target);
-  const T = { x: -2.2, z: -2.5 };
+  const T = { x: -2.2, z: -1.9 };
   mesh(new THREE.CylinderGeometry(.5, .5, .05, 24), mat('#7a5236', { roughness: .4 }), R1.g, T.x, .75, T.z);
   mesh(new THREE.CylinderGeometry(.06, .06, .72, 10), mat('#3a2a20'), R1.g, T.x, .37, T.z);
   mesh(new THREE.CylinderGeometry(.3, .3, .03, 16), mat('#3a2a20'), R1.g, T.x, .015, T.z);
-  chair(R1.g, T.x - .85, T.z, PI / 2); chair(R1.g, T.x + .85, T.z, -PI / 2);
+  chair(R1.g, T.x - .8, T.z - 1.0, 0, '#5c6b45', true); chair(R1.g, T.x + .8, T.z - 1.0, 0, '#5c6b45', true);
   props.cups = [-1, 1].map(s => {
-    const cup = new THREE.Group(); cup.position.set(T.x + .28 * s, .78, T.z); R1.g.add(cup);
+    const cup = new THREE.Group(); cup.position.set(T.x + .3 * s, .78, T.z - .1); R1.g.add(cup);
     mesh(new THREE.CylinderGeometry(.045, .038, .09, 14), mat('#f4efe6', { roughness: .3 }), cup, 0, .045, 0);
     mesh(new THREE.CylinderGeometry(.04, .04, .005, 14), mat('#5a3519'), cup, 0, .086, 0, false);
     const h = mesh(new THREE.TorusGeometry(.025, .007, 6, 10), mat('#f4efe6'), cup, .05 * s, .05, 0, false); h.rotation.y = PI / 2;
@@ -774,9 +774,9 @@ function buildRooms() {
     cup.userData = { home: cup.position.clone(), steam };
     return cup;
   });
-  R1.seats = { guest: { x: T.x - .85, z: T.z, y: .45, h: PI / 2 }, host: { x: T.x + .85, z: T.z, y: .45, h: -PI / 2 } };
+  R1.seats = { guest: { x: T.x - .8, z: T.z - 1.0, y: .51, h: 0 }, host: { x: T.x + .8, z: T.z - 1.0, y: .51, h: 0 } };
   R1.table = T;
-  R1.obstacles.push({ x: T.x, z: T.z, r: .75 }, { x: T.x - .85, z: T.z, r: .35 }, { x: T.x + .85, z: T.z, r: .35 });
+  R1.obstacles.push({ x: T.x, z: T.z, r: .6 }, { x: T.x - .8, z: T.z - 1.0, r: .45 }, { x: T.x + .8, z: T.z - 1.0, r: .45 });
   plant(R1.g, 4.2, -3.4, 1.4); plant(R1.g, -4.5, 3, 1.1);
   rug(R1.g, -2.2, -2.4, 3, 2.2, '#7c3a2e', '#e3b56b');
   mesh(box(1.6, .9, .45), mat('#6b4a35'), R1.g, 3.6, .45, 1.2).rotation.y = -PI / 2;
@@ -784,7 +784,7 @@ function buildRooms() {
 
   /* 2. Listening room */
   R2 = makeRoom({ title: 'A Song for You', wall: '#2f3346', accent: '#ad8bff', floor: '#b8a38a' });
-  R2.baseAmbient = .8; R2.baseLamp = 70; R2.ambient.intensity = .8; R2.lamp.intensity = 70;
+  R2.baseAmbient = .8; R2.baseLamp = 70; R2.spriteMin = .55; R2.ambient.intensity = .8; R2.lamp.intensity = 70;
   const spk = new THREE.Group(); spk.position.set(-4.1, 0, -3.2); spk.rotation.y = .5; R2.g.add(spk);
   mesh(box(.55, 1.15, .45), mat('#191a1f', { roughness: .4 }), spk, 0, .58, 0);
   [.85, .42].forEach((y, i) => { mesh(new THREE.CylinderGeometry(.17 - i * .04, .17 - i * .04, .03, 24), mat('#2c2d33', { roughness: .9 }), spk, 0, y, .23).rotation.x = PI / 2; });
@@ -808,7 +808,7 @@ function buildRooms() {
   props.show = { wash, sideWash, strip, spots, level: 0 };
 
   /* 3. The little cinema */
-  R3 = makeRoom({ title: 'The Little Cinema', wall: '#3a2f2c', accent: '#66d9ff', floor: '#a08670' });
+  R3 = makeRoom({ title: 'The Little Cinema', wall: '#3a2f2c', accent: '#66d9ff', floor: '#a08670' }); R3.spriteMin = .12;
   mesh(box(3.3, 1.95, .1), mat('#0b0b0d', { roughness: .3 }), R3.g, 0, 1.6, -3.93);
   props.tvScreen = mesh(new THREE.PlaneGeometry(3.1, 1.75), new THREE.MeshStandardMaterial({ color: '#05070a', emissive: '#66d9ff', emissiveIntensity: 0 }), R3.g, 0, 1.6, -3.87, false);
   mesh(box(3.6, .5, .5), mat('#2a1f1a'), R3.g, 0, .25, -3.65);
@@ -848,7 +848,7 @@ function buildRooms() {
 
   /* 5. A note for you */
   R5 = makeRoom({ title: 'A Note for You', wall: '#4a2f36', accent: '#ffc66f', floor: '#9c7a62' });
-  R5.baseAmbient = .25; R5.fillBase = .35; R5.baseLamp = 12; R5.ambient.intensity = .25; R5.lamp.intensity = 12;
+  R5.baseAmbient = .25; R5.fillBase = .35; R5.spriteMin = .8; R5.baseLamp = 12; R5.ambient.intensity = .25; R5.lamp.intensity = 12;
   mesh(new THREE.CylinderGeometry(.6, .6, .05, 24), mat('#5a3a28', { roughness: .4 }), R5.g, 0, .75, -1);
   mesh(new THREE.CylinderGeometry(.07, .07, .72, 10), mat('#2a1d16'), R5.g, 0, .37, -1);
   const letter = mesh(box(.32, .01, .22), new THREE.MeshStandardMaterial({ color: '#fbf2df', emissive: '#ffe6b0', emissiveIntensity: .25 }), R5.g, 0, .785, -.9, false);
@@ -884,6 +884,75 @@ const pixel = makeDog();
 const rose = makeRose();
 const actors = [dagini, saro, pixel];
 actors.forEach(a => scene.add(a.root));
+dagini.name = 'dagini'; saro.name = 'saro'; pixel.name = 'pixel';
+
+/* Painted characters (Codex art) shown as camera-facing cut-outs in the 3D world */
+const SPRITE_H = {
+  'dagini-stand': 1.6, 'dagini-walk1': 1.56, 'dagini-walk2': 1.56, 'dagini-reach': 1.6, 'dagini-sit': 1.22, 'dagini-crouch': 1.42,
+  'saro-stand': 1.76, 'saro-walk1': 1.72, 'saro-walk2': 1.72, 'saro-offer': 1.76, 'saro-sit': 1.28, 'saro-crouch': 1.45,
+  'pixel-sit': .5, 'pixel-run': .34
+};
+// which way each pose looks on the sheet: 1 = right, -1 = left, 0 = front
+const SPRITE_FACE = { walk1: 1, walk2: 1, run: 1, offer: 1, reach: -1 };
+const SPR = {};
+Object.keys(SPRITE_H).forEach(n => { const t = new THREE.TextureLoader().load(`assets/sprites/${n}.png`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; SPR[n] = t; });
+const spriteGeo = new THREE.PlaneGeometry(1, 1); spriteGeo.translate(0, .5, 0);
+const blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-PI / 2);
+let roseHolder = null;
+actors.forEach(a => {
+  a.body.visible = false;
+  const g = new THREE.Group(); scene.add(g);
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .4, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(spriteGeo, mat); g.add(m);
+  const blob = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: glowTex, color: '#000', transparent: true, opacity: .45, depthWrite: false }));
+  blob.position.y = .02; scene.add(blob);
+  a.sprite = { g, m, mat, blob, cur: '' };
+});
+const _wp = new THREE.Vector3();
+function updateSprite(a) {
+  const S = a.sprite;
+  const show = a.root.visible && !a.inCar && (where === 'outdoor' ? outdoor.visible : true);
+  S.g.visible = S.blob.visible = show;
+  if (!show) return;
+  a.root.getWorldPosition(_wp);
+  S.g.position.copy(_wp);
+  let f;
+  if (a.dog) f = a.walk > .25 ? 'pixel-run' : 'pixel-sit';
+  else {
+    const n = a.name;
+    if (a.sit > .65) f = n + '-sit';
+    else if (a.sit > .06) f = n + '-crouch';
+    else if (n === 'saro' && a.offer > .45) f = 'saro-offer';
+    else if (n === 'dagini' && a.reach > .35) f = 'dagini-reach';
+    else if (a.walk > .3) f = n + (Math.sin(a.phase) > 0 ? '-walk1' : '-walk2');
+    else f = n + '-stand';
+  }
+  const tex = SPR[f];
+  if (S.cur !== f && tex.image) { S.mat.map = tex; S.mat.needsUpdate = true; S.cur = f; }
+  const img = S.mat.map?.image; if (!img) return;
+  const H = SPRITE_H[S.cur], asp = img.width / img.height;
+  // mirror side-on poses so they face the way the character is heading
+  const e = camera.matrixWorld.elements, side = Math.sin(a.heading) * e[0] + Math.cos(a.heading) * e[2];
+  const native = SPRITE_FACE[S.cur.split('-')[1]] || 0;
+  const flip = native && Math.sign(side || 1) !== native ? -1 : 1;
+  S.m.scale.set(H * asp * flip, H, 1);
+  S.g.rotation.y = Math.atan2(camera.position.x - _wp.x, camera.position.z - _wp.z);
+  S.m.position.z = a.sit > .06 ? .3 * Math.min(1, a.sit * 2) : 0;
+  const lvl = where === 'indoor' && room ? Math.max(room.spriteMin ?? .35, clamp(room.ambient.intensity / room.baseAmbient)) : 1;
+  S.mat.color.setScalar(lvl);
+  S.blob.position.set(_wp.x, _wp.y + .02, _wp.z);
+  const bw = a.dog ? .55 : .75; S.blob.scale.set(bw, 1, bw * .6);
+  // the rose rides in the holder's hand
+  if (roseHolder === a) {
+    if (rose.parent !== S.g) S.g.add(rose);
+    const W = H * asp;
+    if (S.cur === 'saro-offer') rose.position.set(.46 * W * flip, .63 * H, .05);
+    else if (S.cur === 'dagini-reach') rose.position.set(-.47 * W * flip, .63 * H, .05);
+    else if (S.cur.endsWith('-sit')) rose.position.set(.05, .5 * H, .32);
+    else rose.position.set(.06, .6 * H, .08);
+    rose.rotation.set(0, 0, S.cur === 'saro-offer' ? -.5 * flip : S.cur === 'dagini-reach' ? .5 * flip : .15);
+  }
+}
 
 const marker = mesh(new THREE.RingGeometry(.45, .62, 40), new THREE.MeshBasicMaterial({ color: '#ffc47f', transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide }), scene, 0, 0, 0, false);
 marker.rotation.x = -PI / 2;
@@ -1118,7 +1187,7 @@ async function getInCar() {
   dagini.heading = dagini.targetHeading = -PI / 2;
   dagini.seatY = .6;
   const L = dagini.root.position.clone();
-  await tween(1100, k => { dagini.sit = k; dagini.lean = Math.sin(k * PI) * .35; dagini.root.position.x = lerp(L.x, -.7, k); dagini.root.position.z = lerp(L.z, -.12, k); dagini.root.position.y = 0; });
+  await tween(1100, k => { dagini.sit = k; dagini.inCar = k > .55; dagini.lean = Math.sin(k * PI) * .35; dagini.root.position.x = lerp(L.x, -.7, k); dagini.root.position.z = lerp(L.z, -.12, k); dagini.root.position.y = 0; });
   dagini.lean = 0;
   const h0 = -PI / 2;
   await tween(900, k => { dagini.root.position.x = lerp(-.7, -.38, k); dagini.heading = dagini.targetHeading = angleLerp(h0, 0, k); });
@@ -1190,7 +1259,7 @@ async function getOut() {
   sfx.click();
   await tween(900, k => { door.rotation.y = k * 1.15; });
   await tween(800, k => { dagini.root.position.x = lerp(-.38, -.7, k); dagini.heading = dagini.targetHeading = angleLerp(0, -PI / 2, k); });
-  await tween(1000, k => { dagini.sit = 1 - k; dagini.lean = Math.sin(k * PI) * .4; dagini.root.position.x = lerp(-.7, -1.45, k); dagini.root.position.z = lerp(-.12, .05, k); });
+  await tween(1000, k => { dagini.sit = 1 - k; dagini.inCar = k < .45; dagini.lean = Math.sin(k * PI) * .4; dagini.root.position.x = lerp(-.7, -1.45, k); dagini.root.position.z = lerp(-.12, .05, k); });
   dagini.lean = 0;
   scene.attach(dagini.root);
   dagini.heading = dagini.targetHeading = h - PI / 2; dagini.noGround = false;
@@ -1207,7 +1276,7 @@ function chapterPorch() {
   saro.root.visible = true; pixel.root.visible = true;
   saro.root.position.set(HOME.x - 3, HOME.y, HOME.z + 11.2); saro.heading = saro.targetHeading = PI; saro.behind = 1;
   saro.noGround = true; saro.root.position.y = HOME.y;
-  saro.arms[1].hand.add(rose); rose.position.set(0, -.02, 0); rose.rotation.set(2.36, 0, 0); rose.visible = false;
+  roseHolder = saro; rose.visible = false; rose.scale.setScalar(1.4);
   pixel.root.position.set(HOME.x - 3.4, HOME.y, HOME.z + 11.8); pixel.heading = pixel.targetHeading = PI; pixel.noGround = true;
   goal('Walk up to the green door and ring the bell');
   const bellSpot = HOME.clone().add(new THREE.Vector3(-3.1, 0, 8.4));
@@ -1247,9 +1316,7 @@ async function ringBell() {
   await tween(1600, k => { rose.visible = k > .4; saro.behind = 1 - k; saro.offer = k; saro.bow = Math.sin(k * PI) * .9 + k * .25; });
   await say('Saro', 'This is for you.', 700);
   await tween(900, k => { dagini.reach = k; });
-  dagini.arms[1].hand.attach(rose);
-  await tween(500, k => { rose.position.lerp(new THREE.Vector3(0, -.02, 0), k); });
-  rose.position.set(0, -.02, 0); rose.rotation.set(2.36, 0, 0);
+  roseHolder = dagini; await wait(350);
   await tween(900, k => { saro.offer = 1 - k; saro.bow = .25 * (1 - k); dagini.reach = 1 - k; dagini.hold = k; });
   await say('Dagini', 'It’s beautiful… thank you, Saro.', 900);
   pixel.bark = 1; sfx.woof(); setTimeout(() => { pixel.bark = 0; }, 300);
@@ -1303,30 +1370,24 @@ function roomCoffee() {
   lock(false);
   goal('Walk to the table by the window');
   say('Saro', 'I saved you the window seat. The view is best right about now.');
-  const spot = new THREE.Vector3(R1.table.x - .6, 0, R1.table.z + 1.1);
+  const spot = new THREE.Vector3(R1.table.x, 0, R1.table.z + 1.2);
   state.markerFn = () => spot;
   setItems([{ at: spot, r: 1.2, label: 'Sit for coffee', run: coffeeScene }]);
 }
 async function coffeeScene() {
   lock(true); state.markerFn = null; showMarker(null); goal(''); hush();
   saro.follow = pixel.follow = null;
-  cine(new THREE.Vector3(-.4, 1.6, -.3), new THREE.Vector3(-2.2, 1.0, -2.6), 1.5);
-  await Promise.all([sitOn(dagini, R1.seats.guest), (async () => { await wait(300); await sitOn(saro, R1.seats.host); })(), moveTo(pixel, -2.2, -1.4, 1.4).then(() => { pixel.targetHeading = PI; return dogSit(true); })]);
-  const [cg, ch] = props.cups;
-  // pick up the cups
-  dagini.arms[0].hand.attach(cg); saro.arms[0].hand.attach(ch);
-  await tween(700, k => { dagini.cup = k; saro.cup = k; cg.position.lerp(new THREE.Vector3(0, -.05, .03), k); ch.position.lerp(new THREE.Vector3(0, -.05, .03), k); cg.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(2.1, 0, 0)), k); ch.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(2.1, 0, 0)), k); });
-  const sip = async a => { await tween(700, k => { a.sip = k; }); await wait(600); await tween(700, k => { a.sip = 1 - k; }); };
+  cine(new THREE.Vector3(R1.table.x, 1.35, R1.table.z + 3.4), new THREE.Vector3(R1.table.x, .95, R1.table.z - .7), 1.5);
+  await Promise.all([
+    (async () => { await moveTo(dagini, R1.table.x - 1.5, R1.table.z, 1.1); await sitOn(dagini, R1.seats.guest); })(),
+    (async () => { await wait(300); await moveTo(saro, R1.table.x + 1.5, R1.table.z, 1.1); await sitOn(saro, R1.seats.host); })(),
+    moveTo(pixel, R1.table.x, R1.table.z + .75, 1.4).then(() => { pixel.targetHeading = 0; return dogSit(true); })
+  ]);
   await say('Saro', 'Careful, it’s hot. Filter coffee, just the way you like it.');
-  await sip(dagini);
   await say('Dagini', 'Mmm… perfect. And this view is unreal.');
-  sip(saro);
   await say('Saro', 'I wanted you to see the hills at sunset. Pixel insisted too.');
   pixel.bark = 1; sfx.woof(); setTimeout(() => { pixel.bark = 0; }, 300);
   await wait(1200);
-  await tween(700, k => { dagini.cup = 1 - k; saro.cup = 1 - k; });
-  R1.g.attach(cg); R1.g.attach(ch);
-  cg.position.copy(cg.userData.home); ch.position.copy(ch.userData.home); cg.rotation.set(0, 0, 0); ch.rotation.set(0, 0, 0);
   dogSit(false);
   await Promise.all([standUp(dagini, R1.seats.guest), standUp(saro, R1.seats.host)]);
   saro.follow = dagini; pixel.follow = dagini;
@@ -1525,10 +1586,7 @@ async function readLetter() {
     saro.targetHeading = -PI / 2; dagini.targetHeading = PI / 2;
     moveTo(pixel, .4, .9, 1.2).then(() => { pixel.targetHeading = PI; dogSit(true); });
     cine(new THREE.Vector3(.4, 1.55, 2.4), new THREE.Vector3(.45, 1.35, 0), 1.2);
-    await wait(700);
-    await say('Saro', 'Thank you for coming tonight, Dagini.');
-    await say('Dagini', 'Thank you for all of this, Saro. I’ll remember it.');
-    await wait(800); hush();
+    await wait(1500); hush();
     ui.controls.hidden = true; goal('');
     // the painted memory of the evening, then the question
     await fadeOut();
@@ -1630,6 +1688,8 @@ function frame(t, manual) {
     if (roomIndex === 4) props.candles.forEach((c, i) => { const f = .85 + Math.sin(t * .013 + i * 3) * .08 + Math.sin(t * .031 + i) * .06; c.flame.scale.set(1, 1.8 * f, 1); c.fl.material.opacity = .5 * f; c.fl.lookAt(camera.position); if (c.light) c.light.intensity = 2.2 * f; });
   }
   updateCamera(dt, t);
+  camera.updateMatrixWorld();
+  actors.forEach(updateSprite);
   if (!$('tv').hidden) { camera.updateMatrixWorld(); placeTV(); }
   if (where === 'outdoor') sky.position.copy(camera.position);
   if (!window.__sim) renderer.render(scene, camera);
@@ -1667,7 +1727,7 @@ window.__game = { state, dagini, saro, car, rig, enterRoom };
 if (location.hash === '#preview') {
   $('title').hidden = true;
   actors.forEach(a => { a.root.visible = true; });
-  dagini.arms[1].hand.add(rose); rose.rotation.set(2.36, 0, 0); dagini.hold = 1;
+  roseHolder = dagini; rose.scale.setScalar(1.4);
   enterRoom(0).then(() => {
     saro.follow = pixel.follow = null; lock(true); hush(); goal('');
     dagini.root.position.set(-.45, 0, 1.2); dagini.heading = dagini.targetHeading = 0;
