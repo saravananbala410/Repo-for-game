@@ -696,7 +696,7 @@ function makeRoom(o) {
   const doorGlow = mesh(new THREE.PlaneGeometry(1.6, 2.7), new THREE.MeshBasicMaterial({ map: glowTex, color: o.accent || '#ffc47f', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), g, dx, 1.2, -D / 2 + .16, false);
   const sign = canvasTex(512, 96, (c, w, h) => { c.fillStyle = '#2b1d14'; c.fillRect(0, 0, w, h); c.fillStyle = '#f5d39a'; c.font = 'italic 46px Georgia'; c.textAlign = 'center'; c.fillText(o.title, w / 2, 62); });
   mesh(new THREE.PlaneGeometry(2.2, .42), new THREE.MeshBasicMaterial({ map: sign }), g, -W / 2 + 1.6, 2.75, -D / 2 + .02, false);
-  const room = { g, W, D, ambient, lamp, doorPivot, doorGlow, doorAt: new THREE.Vector3(dx, 0, -D / 2 + .7), obstacles: [], baseAmbient: .9, baseLamp: 60 };
+  const room = { g, W, D, ambient, lamp, fill, fillBase: 1.1, doorPivot, doorGlow, doorAt: new THREE.Vector3(dx, 0, -D / 2 + .7), obstacles: [], baseAmbient: .9, baseLamp: 60 };
   rooms.push(room);
   return room;
 }
@@ -832,7 +832,7 @@ function buildRooms() {
 
   /* 5. A note for you */
   R5 = makeRoom({ title: 'A Note for You', wall: '#4a2f36', accent: '#ffc66f', floor: '#9c7a62' });
-  R5.baseAmbient = .25; R5.baseLamp = 12; R5.ambient.intensity = .25; R5.lamp.intensity = 12;
+  R5.baseAmbient = .25; R5.fillBase = .35; R5.baseLamp = 12; R5.ambient.intensity = .25; R5.lamp.intensity = 12;
   mesh(new THREE.CylinderGeometry(.6, .6, .05, 24), mat('#5a3a28', { roughness: .4 }), R5.g, 0, .75, -1);
   mesh(new THREE.CylinderGeometry(.07, .07, .72, 10), mat('#2a1d16'), R5.g, 0, .37, -1);
   const letter = mesh(box(.32, .01, .22), new THREE.MeshStandardMaterial({ color: '#fbf2df', emissive: '#ffe6b0', emissiveIntensity: .25 }), R5.g, 0, .785, -.9, false);
@@ -1528,6 +1528,7 @@ function frame(t) {
   } else marker.visible = false;
   // room ambience
   if (where === 'indoor') {
+    room.fill.intensity = room.fillBase * clamp(room.ambient.intensity / room.baseAmbient);
     if (roomIndex === 0) props.cups.forEach(c => c.userData.steam.forEach((p, i) => { const k = ((t * .0004 + i / 3) % 1); p.position.set(Math.sin(t * .002 + i) * .02, .12 + k * .2, 0); p.material.opacity = .22 * (1 - k); p.lookAt(camera.position); }));
     if (roomIndex === 1) {
       const S = props.show, lv = S.level, m2 = musicLevel(t);
