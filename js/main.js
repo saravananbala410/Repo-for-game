@@ -1530,6 +1530,15 @@ async function readLetter() {
     await say('Dagini', 'Thank you for all of this, Saro. I’ll remember it.');
     await wait(800); hush();
     ui.controls.hidden = true; goal('');
+    // the painted memory of the evening, then the question
+    await fadeOut();
+    $('memory').hidden = false; $('hud-hide')?.remove(); document.querySelector('.hud').hidden = true;
+    await fadeIn();
+    await wait(1500);
+    await say('Saro', 'This is how I’ll remember tonight. Coffee, the hills, Pixel… and you.');
+    await wait(1200);
+    await say('Saro', 'There’s one more thing I want to ask you.');
+    hush();
     askQuestion();
   };
 }
@@ -1669,3 +1678,4 @@ if (location.hash === '#preview') {
 }
 // Preview link for the final question: #ask
 if (location.hash === '#ask') { $('title').hidden = true; askQuestion(); }
+if (location.hash === '#memory') { $('title').hidden = true; document.querySelector('.hud').hidden = true; $('memory').hidden = false; }
